@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegories</title>
+
+<style>
+:root{
+  --bg:#050712;
+  --panel:#0d1230;
+  --panel2:#121a46;
+  --yellow:#ffe83d;
+  --blue:#123cff;
+  --cyan:#00d8ff;
+  --white:#f7fbff;
+  --muted:#aab6d6;
+  --red:#ff4f65;
+  --green:#2dff9a;
+  --shadow:0 20px 60px rgba(0,0,0,.38);
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(0,216,255,.20), transparent 28%),
+    radial-gradient(circle at 88% 18%, rgba(255,232,61,.16), transparent 28%),
+    linear-gradient(135deg,#050712 0%, #080d24 55%, #03040b 100%);
+  color:var(--white);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow:hidden;
+}
+
+.screen{
+  display:none;
+  width:100vw;
+  height:100vh;
+}
+
+.screen.active{display:flex}
+
+.menu{
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:44px;
+  text-align:center;
+}
+
+.logoBox{
+  margin-bottom:38px;
+}
+
+.logo{
+  color:var(--yellow);
+  font-size:clamp(110px,13vw,240px);
+  font-weight:1000;
+  letter-spacing:-.11em;
+  line-height:.78;
+  text-transform:uppercase;
+}
+
+.playBtn{
+  background:transparent;
+  color:var(--white);
+  border:2px solid rgba(255,255,255,.25);
+  border-radius:999px;
+  font-size:clamp(28px,2.4vw,46px);
+  font-weight:1000;
+  padding:16px 42px;
+  cursor:pointer;
+  font-family:inherit;
+}
+
+.game{
+  padding:18px;
+  gap:0;
+}
+
+.left{
+  width:100%;
+  background:rgba(8,12,35,.94);
+  border:0;
+  border-radius:0;
+  padding:10px 20px;
+  display:grid;
+  grid-template-columns:1fr 290px;
+  grid-template-rows:auto 1fr;
+  gap:14px 22px;
+  box-shadow:none;
+}
+
+.header{
+  grid-column:1 / 3;
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border-bottom:2px solid var(--blue);
+  padding-bottom:6px;
+  margin-bottom:0;
+}
+
+.gameLogoBox{
+  background:var(--blue);
+  border:2px solid var(--white);
+  padding:4px 10px 5px;
+  box-shadow:0 4px 0 rgba(0,0,0,.35);
+  transform:skew(-3deg);
+}
+
+.gameLogo{
+  color:var(--yellow);
+  font-size:clamp(14px,1.1vw,24px);
+  font-weight:1000;
+  line-height:.85;
+  letter-spacing:-.07em;
+  text-shadow:3px 3px 0 #000;
+}
+
+.listTitle{
+  color:var(--yellow);
+  font-size:clamp(22px,1.7vw,34px);
+  font-weight:1000;
+  letter-spacing:-.06em;
+  text-align:right;
+}
+
+.categoryList{
+  grid-column:1;
+  grid-row:2;
+  display:grid;
+  grid-template-columns:1fr;
+  grid-template-rows:repeat(12, 1fr);
+  row-gap:0;
+  height:100%;
+  min-height:0;
+  align-items:center;
+}
+
+.item{
+  color:var(--white);
+  font-size:clamp(42px,3.55vw,78px);
+  line-height:.9;
+  font-weight:1000;
+  letter-spacing:-.065em;
+  text-shadow:0 4px 0 #000;
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:12px;
+  align-items:center;
+  min-height:0;
+}
+
+.itemText{
+  min-width:0;
+  overflow-wrap:normal;
+}
+
+.num{
+  color:var(--yellow);
+  font-size:.48em;
+  line-height:1;
+  text-shadow:0 3px 0 #000;
+  letter-spacing:-.04em;
+  min-width:1.3em;
+}
+
+.right{
+  display:contents;
+}
+
+.panel{
+  background:rgba(18,26,70,.72);
+  border:2px solid rgba(255,255,255,.10);
+  border-radius:18px;
+  padding:10px;
+  text-align:center;
+  box-shadow:none;
+}
+.right .panel:nth-child(1){
+  grid-column:2;
+  grid-row:2;
+  align-self:start;
+}
+.right .panel:nth-child(2){
+  grid-column:2;
+  grid-row:2;
+  align-self:center;
+}
+.right .panel:nth-child(3){
+  grid-column:2;
+  grid-row:2;
+  align-self:end;
+}
+
+.label{
+  color:var(--cyan);
+  font-size:clamp(14px,1vw,20px);
+  margin-bottom:10px;
+  font-weight:1000;
+  letter-spacing:.16em;
+}
+
+.letter{
+  color:var(--yellow);
+  font-size:clamp(80px,6vw,132px);
+  line-height:.78;
+  font-weight:1000;
+  text-shadow:5px 5px 0 #000;
+}
+
+.timer{
+  color:var(--yellow);
+  font-size:clamp(58px,4.6vw,100px);
+  line-height:.82;
+  font-weight:1000;
+  font-variant-numeric:tabular-nums;
+  text-shadow:5px 5px 0 #000;
+}
+
+.controls{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+
+.btn{
+  background:var(--blue);
+  color:var(--white);
+  border:2px solid rgba(255,255,255,.35);
+  border-radius:999px;
+  padding:7px 12px;
+  cursor:pointer;
+  font-family:inherit;
+  font-size:clamp(14px,1vw,20px);
+  font-weight:1000;
+  box-shadow:0 7px 0 rgba(0,0,0,.35);
+}
+
+.btn.gold{
+  background:var(--yellow);
+  color:#060712;
+}
+
+.btn.green{
+  background:var(--green);
+  color:#06120c;
+}
+
+.btn:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.status{
+  color:var(--cyan);
+  font-size:clamp(16px,1.2vw,24px);
+  font-weight:1000;
+  margin-bottom:16px;
+}
+
+#nextBtn{
+  display:none;
+  width:100%;
+}
+
+#nextBtn.show{display:block}
+
+.timer.done{color:var(--red)}
+.timer.countdown{color:var(--cyan)}
+
+@media (max-width:1000px){
+  body{overflow:auto}
+  .game{
+    flex-direction:column;
+    overflow:auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<section id="menu" class="screen active menu">
+  <div class="logoBox">
+    <div class="logo">TELEGORIES</div>
+  </div>
+  <button class="playBtn" id="playBtn">PLAY</button>
+</section>
+
+<section id="game" class="screen game">
+  <div class="left">
+    <div class="header">
+      <div class="gameLogoBox">
+        <div class="gameLogo">TELEGORIES</div>
+      </div>
+      <div id="listTitle" class="listTitle">LIST 1</div>
+    </div>
+
+    <div id="categoryList" class="categoryList"></div>
+  </div>
+
+  <div class="right">
+    <div class="panel">
+      <div class="label">LETTER</div>
+      <div id="letter" class="letter">?</div>
+      <div class="controls">
+        <button id="rollBtn" class="btn gold">ROLL</button>
+        <button id="rerollBtn" class="btn" disabled>RE-ROLL</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="label">TIMER</div>
+      <div id="timer" class="timer">3:00</div>
+      <div class="controls">
+        <button id="startBtn" class="btn green" disabled>START</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="status" class="status">ROLL A LETTER</div>
+      <button id="nextBtn" class="btn gold">NEXT ROUND</button>
+    </div>
+  </div>
+</section>
+
+<script>
+const lists = [
+  ["A boy’s name","Counties","Things that are cold","School equipment","Teams","Insects","Breakfast foods","Furniture","TV shows","Things in the ocean","Things you collect","Product names"],
+  ["Vegetables","Things in a DIY shop","Things that smell","Occupations","Appliances","Cartoon characters","Birds","Musical groups","Shop names","Things at a football game","Trees","Personality traits"],
+  ["Articles of clothing","Desserts","Car parts","Things found on a map","Athletes","Four-letter words","Things found in the fridge","Farm animals","Units of currency","Things at the seaside","Colours","Tools"],
+  ["Sports","Song titles","Parts of the body","Things that fly","Things that float","Drinks","A girl’s name","TV stars","Items in the kitchen","Villains/Monsters","Flowers","Things found on the farm"],
+  ["Sandwiches","Things that you read","World leaders/politicians","School subjects","Excuses for being late (Max 1P)","Alcoholic beverages","Advertising slogans","Modes of transport","Things in a park","Foreign cities","Stones/gems","Musical instruments"],
+  ["Things that are sticky","Famous landmarks","Cars","Herbs and spices","Bad habits","Cosmetics/toiletries","Celebrities","Cooking utensils","Reptiles/amphibians","Mountains","Leisure activities","Things that fasten"],
+  ["Fictional characters","Actors and actresses","Magazines","Capitals","Sweets","Office equipment","Footwear","Slang words (Max 2P)","Things you take on holiday","Things with tails","Sports equipment","Crimes"],
+  ["Singers","Things in the sky","Things found at the bakery","Olympic sports","Fish","Countries","Things that have spots","Historical figures","Things you are afraid of","Terms of measurement","Items in this room","Fast food chains"],
+  ["Famous dead people","Notorious people","Fruits","Things in the bathroom cabinet","Toys","Household chores","Bodies of water","Authors","Things you communicate by","Weapons","Things that are round","Things associated with exercise"],
+  ["Famous musicians/bands","Mythological characters","Terms of endearment","Dances","Famous paintings","Vehicles","Airlines","Things associated with Christmas","Dairy products","Things that annoy you (Max 2P)","Items in your handbag/wallet","Catchphrases"],
+  ["Book titles","Things found in a pub","Things found in a desk","Holiday locations","Diseases","Words associated with money","Fashion brands","Film titles","Games","Things you can wear","Apps/websites","Things in a circus"],
+  ["Famous females","Breeds of dogs","Things made of metal","Hobbies","Persons in uniform","Things you plug in","Animals","Languages","Things you can find in supermarkets","Charities","Things made of paper","Companies"]
+];
+
+const letters = "ABCDEFGHIJKLMNOPQRSTVW".split("");
+let remainingLetters = [...letters];
+let round = 0;
+let currentLetter = "?";
+let rerollUsed = false;
+let timerId = null;
+let countdownId = null;
+let timeLeft = 180;
+
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+const listTitle = document.getElementById("listTitle");
+const categoryList = document.getElementById("categoryList");
+const letterEl = document.getElementById("letter");
+const timerEl = document.getElementById("timer");
+const statusEl = document.getElementById("status");
+const rollBtn = document.getElementById("rollBtn");
+const rerollBtn = document.getElementById("rerollBtn");
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function startGame(){
+  menu.classList.remove("active");
+  game.classList.add("active");
+  loadRound();
+}
+
+function loadRound(){
+  const idx = round % lists.length;
+  listTitle.textContent = `LIST ${idx + 1}`;
+  categoryList.innerHTML = "";
+  lists[idx].forEach((item, i)=>{
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<span class="num">${i + 1}</span><span class="itemText">${item}</span>`;
+    categoryList.appendChild(div);
+  });
+  currentLetter = "?";
+  letterEl.textContent = "?";
+  rollBtn.disabled = false;
+  rerollBtn.disabled = true;
+  startBtn.disabled = true;
+  rerollUsed = false;
+  nextBtn.classList.remove("show");
+  resetTimer();
+  statusEl.textContent = "ROLL A LETTER";
+}
+
+function rollingSound(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    for(let i=0;i<18;i++){
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(180 + Math.random()*520, now + i*.045);
+      gain.gain.setValueAtTime(.0001, now + i*.045);
+      gain.gain.exponentialRampToValueAtTime(.10, now + i*.045 + .01);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + i*.045 + .04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i*.045);
+      osc.stop(now + i*.045 + .05);
+    }
+    setTimeout(()=>ctx.close(),1100);
+  }catch(e){}
+}
+
+function rollLetter(){
+  rollingSound();
+  rollBtn.disabled = true;
+  rerollBtn.disabled = true;
+  startBtn.disabled = true;
+  statusEl.textContent = "ROLLING";
+  setTimeout(()=>{
+    if(remainingLetters.length === 0) remainingLetters = [...letters];
+    const idx = Math.floor(Math.random() * remainingLetters.length);
+    currentLetter = remainingLetters.splice(idx,1)[0];
+    letterEl.textContent = currentLetter;
+    rerollBtn.disabled = false;
+    startBtn.disabled = false;
+    statusEl.textContent = "READY";
+  },850);
+}
+
+function rerollLetter(){
+  if(rerollUsed || remainingLetters.length === 0) return;
+  rollingSound();
+  rerollBtn.disabled = true;
+  startBtn.disabled = true;
+  statusEl.textContent = "ROLLING";
+  setTimeout(()=>{
+    const idx = Math.floor(Math.random() * remainingLetters.length);
+    currentLetter = remainingLetters.splice(idx,1)[0];
+    letterEl.textContent = currentLetter;
+    rerollUsed = true;
+    startBtn.disabled = false;
+    statusEl.textContent = "READY";
+  },850);
+}
+
+function resetTimer(){
+  clearInterval(timerId);
+  clearInterval(countdownId);
+  timerId = null;
+  countdownId = null;
+  timeLeft = 180;
+  timerEl.classList.remove("done","countdown");
+  renderTimer();
+}
+
+function renderTimer(){
+  const m = Math.floor(timeLeft/60);
+  const s = String(timeLeft%60).padStart(2,"0");
+  timerEl.textContent = `${m}:${s}`;
+}
+
+function countdownBlip(step=0){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(step === 3 ? 900 : 420 + step * 90, now);
+    osc.frequency.exponentialRampToValueAtTime(step === 3 ? 1300 : 260 + step * 60, now + .28);
+
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.22, now + .02);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .34);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + .36);
+
+    setTimeout(()=>ctx.close(),500);
+  }catch(e){}
+}
+
+function spaceEndSound(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+
+    const boom = ctx.createOscillator();
+    const boomGain = ctx.createGain();
+    boom.type = "sine";
+    boom.frequency.setValueAtTime(95, now);
+    boom.frequency.exponentialRampToValueAtTime(38, now + 1.5);
+    boomGain.gain.setValueAtTime(.0001, now);
+    boomGain.gain.exponentialRampToValueAtTime(.42, now + .04);
+    boomGain.gain.exponentialRampToValueAtTime(.0001, now + 2.8);
+    boom.connect(boomGain);
+    boomGain.connect(ctx.destination);
+    boom.start(now);
+    boom.stop(now + 2.9);
+
+    for(let i=0;i<9;i++){
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(260 + i * 55, now + .08 + i*.07);
+      osc.frequency.exponentialRampToValueAtTime(110 + i * 22, now + 1.4 + i*.05);
+      gain.gain.setValueAtTime(.0001, now + .08 + i*.07);
+      gain.gain.exponentialRampToValueAtTime(.10, now + .1 + i*.07);
+      gain.gain.exponentialRampToValueAtTime(.0001, now + 1.8 + i*.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + .08 + i*.07);
+      osc.stop(now + 1.9 + i*.05);
+    }
+
+    setTimeout(()=>ctx.close(),3200);
+  }catch(e){}
+}
+
+function startRound(){
+  startBtn.disabled = true;
+  rerollBtn.disabled = true;
+  const seq = ["3","2","1","GO!"];
+  let i = 0;
+  timerEl.classList.add("countdown");
+  timerEl.textContent = seq[i];
+  countdownBlip(0);
+  countdownId = setInterval(()=>{
+    i++;
+    if(i < seq.length){
+      timerEl.textContent = seq[i];
+      countdownBlip(i);
+    }else{
+      clearInterval(countdownId);
+      timerEl.classList.remove("countdown");
+      timeLeft = 180;
+      renderTimer();
+      statusEl.textContent = "PLAYING";
+      runTimer();
+    }
+  },1000);
+}
+
+function runTimer(){
+  timerId = setInterval(()=>{
+    timeLeft--;
+    renderTimer();
+    if(timeLeft <= 0){
+      clearInterval(timerId);
+      timerEl.classList.add("done");
+      statusEl.textContent = "ROUND OVER";
+      spaceEndSound();
+      nextBtn.classList.add("show");
+    }
+  },1000);
+}
+
+function nextRound(){
+  round++;
+  loadRound();
+}
+
+document.getElementById("playBtn").addEventListener("click", startGame);
+rollBtn.addEventListener("click", rollLetter);
+rerollBtn.addEventListener("click", rerollLetter);
+startBtn.addEventListener("click", startRound);
+nextBtn.addEventListener("click", nextRound);
+</script>
+
+</body>
+</html>
